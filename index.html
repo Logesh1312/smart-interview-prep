@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Interview Preparation Platform</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- FontAwesome & Bootstrap -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Floating Toast Notifications -->
+    <div class="toast-container-custom" id="toastContainer"></div>
+
+    <!-- MAIN APP STRUCTURE -->
+    <div class="d-flex" id="appLayout" style="display: none !important;">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar glass-panel" id="appSidebar">
+            <div>
+                <!-- Brand logo -->
+                <div class="d-flex align-items-center mb-4 px-3">
+                    <i class="fa-solid fa-graduation-cap text-indigo fs-3 me-2" style="color: #6366f1;"></i>
+                    <span class="fs-4 brand-font fw-bold" style="letter-spacing: -0.5px;">SmartPrep</span>
+                </div>
+
+                <!-- Nav links -->
+                <nav class="nav flex-column">
+                    <a class="nav-menu-item active" data-target="dashboardView">
+                        <i class="fa-solid fa-chart-pie"></i> Dashboard
+                    </a>
+                    <a class="nav-menu-item" data-target="questionsView">
+                        <i class="fa-solid fa-book-open"></i> Question Bank
+                    </a>
+                    <a class="nav-menu-item" data-target="interviewSetupView">
+                        <i class="fa-solid fa-user-tie"></i> Mock Interview
+                    </a>
+                    <a class="nav-menu-item" data-target="historyView">
+                        <i class="fa-solid fa-history"></i> Interview History
+                    </a>
+                    <a class="nav-menu-item" data-target="leaderboardView">
+                        <i class="fa-solid fa-ranking-star"></i> Leaderboard
+                    </a>
+                    <a class="nav-menu-item d-none" data-target="adminView" id="navAdminLink">
+                        <i class="fa-solid fa-gauge-high text-danger"></i> Admin Control
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Sidebar bottom actions -->
+            <div>
+                <div class="d-flex align-items-center justify-content-between p-2 mb-3 border-top pt-3">
+                    <button class="theme-toggle" id="themeToggler" title="Toggle Dark/Light Mode">
+                        <i class="fa-solid fa-sun" id="themeIcon"></i>
+                    </button>
+                    <span class="text-muted small fw-semibold" id="currentUserDisplay">Student</span>
+                </div>
+                <button class="btn btn-premium-outline w-100" id="logoutBtn">
+                    <i class="fa-solid fa-sign-out-alt me-2"></i> Log Out
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <main class="main-content flex-grow-1">
+            
+            <!-- Navbar Mobile Trigger -->
+            <div class="d-flex d-lg-none justify-content-between align-items-center mb-4 glass-panel p-3">
+                <div class="d-flex align-items-center">
+                    <i class="fa-solid fa-graduation-cap fs-4 text-primary me-2"></i>
+                    <span class="fs-5 brand-font fw-bold">SmartPrep</span>
+                </div>
+                <button class="btn btn-premium-outline px-3" id="sidebarToggleBtn">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+
+            <!-- VIEW 1: STUDENT DASHBOARD -->
+            <section class="app-view active-view" id="dashboardView">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="fs-2 text-primary-gradient mb-1">Welcome back, <span id="dashboardUserWelcome">Scholar</span>!</h2>
+                        <p class="text-secondary mb-0">Track your interview metrics, verify weak topics, and practice with AI grading.</p>
+                    </div>
+                    <button class="btn btn-premium" id="quickStartInterviewBtn">
+                        <i class="fa-solid fa-play me-2"></i> Quick Interview
+                    </button>
+                </div>
+
+                <!-- Stats Widgets -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-3 col-sm-6">
+                        <div class="glass-panel p-4 h-100 d-flex flex-column justify-content-between">
+                            <span class="text-muted small fw-bold uppercase">Interviews Done</span>
+                            <div class="d-flex align-items-baseline mt-2">
+                                <h3 class="fs-1 fw-bold mb-0 me-2" id="statTotalInterviews">0</h3>
+                                <span class="text-success small fw-semibold"><i class="fa-solid fa-check"></i> attempts</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="glass-panel p-4 h-100 d-flex flex-column justify-content-between">
+                            <span class="text-muted small fw-bold uppercase">Avg Accuracy</span>
+                            <div class="d-flex align-items-baseline mt-2">
+                                <h3 class="fs-1 fw-bold mb-0 me-2" id="statAverageScore">0%</h3>
+                                <span class="text-primary small fw-semibold" id="statAverageQuality">No Data</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="glass-panel p-4 h-100 d-flex flex-column justify-content-between">
+                            <span class="text-muted small fw-bold uppercase">Strong Domain</span>
+                            <div class="d-flex align-items-baseline mt-2">
+                                <h4 class="fs-2 fw-bold mb-0 text-success text-truncate w-100" id="statStrongCategory">N/A</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="glass-panel p-4 h-100 d-flex flex-column justify-content-between">
+                            <span class="text-muted small fw-bold uppercase">Priority Practice</span>
+                            <div class="d-flex align-items-baseline mt-2">
+                                <h4 class="fs-2 fw-bold mb-0 text-danger text-truncate w-100" id="statWeakCategory">N/A</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts and Topics -->
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <div class="glass-panel p-4 h-100">
+                            <h4 class="fs-4 mb-3"><i class="fa-solid fa-chart-line text-indigo me-2"></i> Performance Analysis Over Time</h4>
+                            <div class="chart-container">
+                                <canvas id="progressChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="glass-panel p-4 h-100">
+                            <h4 class="fs-4 mb-3"><i class="fa-solid fa-layer-group text-indigo me-2"></i> Topic Breakdown</h4>
+                            <div class="chart-container" style="height: 250px;">
+                                <canvas id="topicAnalysisChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Learning Recommendations -->
+                <div class="glass-panel p-4 mt-4">
+                    <h4 class="fs-4 mb-3"><i class="fa-solid fa-lightbulb text-warning me-2"></i> Personalized AI Learning recommendations</h4>
+                    <div class="row" id="recommendationContainer">
+                        <div class="col-md-12 text-muted">
+                            No recommendations available. Complete a mock interview to get custom roadmap recommendations.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 2: QUESTION BANK -->
+            <section class="app-view d-none" id="questionsView">
+                <div class="mb-4">
+                    <h2 class="fs-2 mb-1">Technical & HR Question Bank</h2>
+                    <p class="text-secondary">Study standard conceptual answers across diverse difficulty levels.</p>
+                </div>
+
+                <div class="glass-panel p-3 mb-4">
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="fa-solid fa-search"></i></span>
+                                <input type="text" class="form-control bg-transparent border-start-0 text-primary" placeholder="Search questions..." id="questionSearchInput">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select bg-transparent text-primary" id="questionCategorySelect">
+                                <option value="" selected>All Categories</option>
+                                <option value="Java">Java</option>
+                                <option value="Python">Python</option>
+                                <option value="DBMS">DBMS</option>
+                                <option value="Operating Systems">Operating Systems</option>
+                                <option value="Computer Networks">Computer Networks</option>
+                                <option value="Aptitude">Aptitude</option>
+                                <option value="HR">HR</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select bg-transparent text-primary" id="questionDifficultySelect">
+                                <option value="" selected>All Difficulties</option>
+                                <option value="EASY">Easy</option>
+                                <option value="MEDIUM">Medium</option>
+                                <option value="HARD">Hard</option>
+                            </select>
+                        </div>
+                        <div class="col-md-1">
+                            <button class="btn btn-premium w-100" id="filterClearBtn" title="Reset Filters"><i class="fa-solid fa-rotate-left"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-column gap-3" id="questionsListContainer">
+                    <!-- Questions injected dynamically -->
+                </div>
+            </section>
+
+            <!-- VIEW 3: INTERVIEW LAUNCH/SETUP -->
+            <section class="app-view d-none" id="interviewSetupView">
+                <div class="mb-4">
+                    <h2 class="fs-2 mb-1">Launch A Mock Interview Session</h2>
+                    <p class="text-secondary">Simulate live technical interview pressures. Answer via text boxes under a custom timer.</p>
+                </div>
+
+                <div class="row justify-content-center">
+                    <div class="col-md-8">
+                        <div class="glass-panel p-5 text-center">
+                            <i class="fa-solid fa-laptop-code fs-1 text-primary mb-4" style="color: #6366f1;"></i>
+                            <h3 class="fs-3 mb-3">Configure Your Interview Session</h3>
+                            <p class="text-secondary mb-4">Each session contains 5 randomly selected questions. You will have a ticking timer per question. Once completed, the AI feedback engine grades your transcripts.</p>
+
+                            <div class="row g-4 text-start mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Select Topic Category</label>
+                                    <select class="form-select bg-transparent p-3" id="setupCategorySelect">
+                                        <option value="Java">Java Programming</option>
+                                        <option value="Python">Python Programming</option>
+                                        <option value="DBMS">Database Management (DBMS)</option>
+                                        <option value="Operating Systems">Operating Systems</option>
+                                        <option value="Computer Networks">Computer Networks</option>
+                                        <option value="Aptitude">Aptitude & Logical Reasoning</option>
+                                        <option value="HR">HR Behavior Round</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Select Difficulty Level</label>
+                                    <select class="form-select bg-transparent p-3" id="setupDifficultySelect">
+                                        <option value="EASY">Easy (Conceptual definitions)</option>
+                                        <option value="MEDIUM" selected>Medium (Standard applications)</option>
+                                        <option value="HARD">Hard (Architectural / algorithms)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button class="btn btn-premium btn-lg w-100 py-3 mt-2" id="startInterviewSessionBtn">
+                                <i class="fa-solid fa-circle-play me-2"></i> Launch Mock Interview Session
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 4: ACTIVE INTERVIEW ROOM -->
+            <section class="app-view d-none" id="interviewConsoleView">
+                <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+                    <div>
+                        <span class="badge badge-difficulty badge-medium mb-2" id="consoleCategoryBadge">Java</span>
+                        <h2 class="fs-2 mb-0">Interview Room</h2>
+                    </div>
+                    
+                    <!-- SVG Timer Ring -->
+                    <div class="timer-container">
+                        <svg class="timer-svg" width="90" height="90">
+                            <circle class="timer-circle-bg" cx="45" cy="45" r="38"></circle>
+                            <circle class="timer-circle-val" id="timerCircle" cx="45" cy="45" r="38" stroke-dasharray="238.76" stroke-dashoffset="0"></circle>
+                        </svg>
+                        <span class="timer-text" id="timerSeconds">60</span>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <div class="glass-panel p-4 mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="fw-bold text-primary">Question <span id="currentQuestionNumber">1</span> of 5</span>
+                                <span class="badge badge-difficulty badge-easy" id="consoleDifficultyBadge">EASY</span>
+                            </div>
+                            <h4 class="fs-4 mb-4 lh-base" id="consoleQuestionText">What is abstract class?</h4>
+                            
+                            <!-- Answer Area -->
+                            <div class="d-flex flex-column gap-3">
+                                <label class="fw-semibold text-secondary">Your Typed Answer:</label>
+                                <textarea class="console-textarea" id="consoleAnswerInput" rows="6" placeholder="Type your response here... Be detailed, reference terms, and write structured replies."></textarea>
+                                
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <button class="btn btn-premium-outline" id="speechPlaceholderBtn" title="Speech-to-Text coming soon">
+                                        <i class="fa-solid fa-microphone me-2"></i> Record Answer (Speech-to-Text)
+                                    </button>
+                                    <button class="btn btn-premium px-5" id="consoleNextBtn">
+                                        Next Question <i class="fa-solid fa-arrow-right ms-2"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="glass-panel p-4">
+                            <h5 class="fs-5 mb-3"><i class="fa-solid fa-circle-info text-info me-2"></i> Console Instructions</h5>
+                            <ul class="small text-secondary ps-3 mb-0">
+                                <li class="mb-2">Do not refresh the page or exit the interview. Your progress will be lost.</li>
+                                <li class="mb-2">Answer within the allocated time (60 seconds per question).</li>
+                                <li class="mb-2">Click <strong>Next Question</strong> to progress. Unsubmitted answers when the time expires will be auto-saved.</li>
+                                <li class="mb-2">At the end of 5 questions, the system grades and opens the AI analysis report.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 5: EVALUATION FEEDBACK REPORT -->
+            <section class="app-view d-none" id="reportView">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="fs-2 mb-1">AI Performance Report</h2>
+                        <p class="text-secondary">Your mock interview evaluation details.</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-premium-outline" id="reportBackDashboardBtn">
+                            <i class="fa-solid fa-house me-2"></i> Dashboard
+                        </button>
+                        <button class="btn btn-premium" id="downloadPdfBtn">
+                            <i class="fa-solid fa-file-pdf me-2"></i> Download PDF
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Overall Scores Grid -->
+                <div class="glass-panel p-4 mb-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-4 text-center border-end py-3">
+                            <h5 class="text-muted small uppercase fw-bold mb-2">Overall Score</h5>
+                            <div class="display-3 fw-bold text-indigo" id="reportOverallScore">0%</div>
+                            <span class="badge badge-difficulty badge-medium mt-2" id="reportDifficultyBadge">Medium</span>
+                        </div>
+                        <div class="col-md-8 ps-md-4 py-3">
+                            <h5 class="fw-bold mb-3"><i class="fa-solid fa-brain text-indigo me-2"></i> AI Evaluator Comments</h5>
+                            <p class="text-secondary" id="reportOverallFeedback">Your score indicates room for expansion. Check category guidelines below.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strengths / Weaknesses Details -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="glass-panel p-4 h-100" style="border-left: 4px solid #10b981;">
+                            <h5 class="fs-5 text-success mb-3"><i class="fa-solid fa-thumbs-up me-2"></i> Identified Strengths</h5>
+                            <ul class="ps-3 text-secondary" id="reportStrengthsList">
+                                <li>Good structural formatting</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="glass-panel p-4 h-100" style="border-left: 4px solid #ef4444;">
+                            <h5 class="fs-5 text-danger mb-3"><i class="fa-solid fa-triangle-exclamation me-2"></i> Weaknesses & Gaps</h5>
+                            <ul class="ps-3 text-secondary" id="reportWeaknessesList">
+                                <li>Short answers in Java concepts</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed Answer breakdowns -->
+                <div class="glass-panel p-4">
+                    <h4 class="fs-4 mb-4"><i class="fa-solid fa-list-check text-indigo me-2"></i> Detailed Question breakdowns</h4>
+                    <div class="accordion accordion-flush" id="reportAnswersAccordion">
+                        <!-- Accordion Items injected by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 6: HISTORY VIEW -->
+            <section class="app-view d-none" id="historyView">
+                <div class="mb-4">
+                    <h2 class="fs-2 mb-1">Interview Attempt History</h2>
+                    <p class="text-secondary">Browse your completed sessions and retrieve past AI report cards.</p>
+                </div>
+
+                <div class="glass-panel p-4">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Category</th>
+                                    <th>Difficulty</th>
+                                    <th>Accuracy Score</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                                <!-- Tr row items injected dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 7: LEADERBOARD VIEW -->
+            <section class="app-view d-none" id="leaderboardView">
+                <div class="mb-4">
+                    <h2 class="fs-2 mb-1">Placement Leaderboard</h2>
+                    <p class="text-secondary">Rankings of candidates on overall average interview accuracy.</p>
+                </div>
+
+                <div class="row justify-content-center">
+                    <div class="col-lg-9">
+                        <div class="glass-panel p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h4 class="fs-4 mb-0"><i class="fa-solid fa-trophy text-warning me-2"></i> Top Prep Performers</h4>
+                                <span class="small text-muted" id="leaderboardUpdateTime">Updated just now</span>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Rank</th>
+                                            <th>Username</th>
+                                            <th>Interviews Taken</th>
+                                            <th class="text-end">Average Accuracy</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="leaderboardTableBody">
+                                        <!-- Ranking rows injected dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 8: ADMIN DASHBOARD -->
+            <section class="app-view d-none" id="adminView">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="fs-2 text-danger mb-1"><i class="fa-solid fa-shield-halved me-2"></i> Admin Panel</h2>
+                        <p class="text-secondary">Manage the question bank repository, view global database summaries.</p>
+                    </div>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <!-- Stats Grid -->
+                    <div class="col-md-4">
+                        <div class="glass-panel p-4 text-center">
+                            <h6 class="text-muted small uppercase fw-bold mb-2">Total Students</h6>
+                            <h2 class="display-4 fw-bold" id="adminTotalUsers">0</h2>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="glass-panel p-4 text-center">
+                            <h6 class="text-muted small uppercase fw-bold mb-2">Questions Bank Size</h6>
+                            <h2 class="display-4 fw-bold" id="adminTotalQuestions">0</h2>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="glass-panel p-4 text-center">
+                            <h6 class="text-muted small uppercase fw-bold mb-2">Total Interviews Conducted</h6>
+                            <h2 class="display-4 fw-bold" id="adminTotalInterviews">0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <!-- Left: Create Question Form -->
+                    <div class="col-lg-5">
+                        <div class="glass-panel p-4">
+                            <h4 class="fs-4 mb-4" id="adminFormTitle"><i class="fa-solid fa-plus-circle text-primary me-2"></i> Add Interview Question</h4>
+                            <form id="adminQuestionForm">
+                                <input type="hidden" id="adminQuestionId">
+                                <div class="mb-3">
+                                    <label class="form-label">Category</label>
+                                    <select class="form-select bg-transparent text-primary" id="adminCategorySelect" required>
+                                        <option value="1">Java</option>
+                                        <option value="2">Python</option>
+                                        <option value="3">DBMS</option>
+                                        <option value="4">Operating Systems</option>
+                                        <option value="5">Computer Networks</option>
+                                        <option value="6">Aptitude</option>
+                                        <option value="7">HR</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Difficulty</label>
+                                    <select class="form-select bg-transparent text-primary" id="adminDifficultySelect" required>
+                                        <option value="EASY">Easy</option>
+                                        <option value="MEDIUM" selected>Medium</option>
+                                        <option value="HARD">Hard</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Question Text</label>
+                                    <textarea class="form-control bg-transparent text-primary" id="adminQuestionText" rows="3" required placeholder="What is encapsulation?"></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">AI Correct Answer Guideline / Key Terms</label>
+                                    <textarea class="form-control bg-transparent text-primary" id="adminQuestionGuideline" rows="3" required placeholder="Provide model answer criteria for AI grading (e.g. data hiding, private fields, getter/setter methods)"></textarea>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-premium flex-grow-1" type="submit" id="adminFormSubmitBtn">Save Question</button>
+                                    <button class="btn btn-premium-outline d-none" type="button" id="adminFormCancelBtn">Cancel Edit</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Right: Manage Question list -->
+                    <div class="col-lg-7">
+                        <div class="glass-panel p-4 h-100">
+                            <h4 class="fs-4 mb-4"><i class="fa-solid fa-list-check text-indigo me-2"></i> Manage Question Bank</h4>
+                            <div class="table-responsive" style="max-height: 480px; overflow-y: auto;">
+                                <table class="table table-hover align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Question</th>
+                                            <th>Category</th>
+                                            <th>Difficulty</th>
+                                            <th class="text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminQuestionsTableBody">
+                                        <!-- Question rows injected dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- VIEW 9: AUTH SCREEN (LOGIN & REGISTER) -->
+    <div class="d-flex align-items-center justify-content-center min-vh-100" id="authLayout">
+        <div class="glass-panel p-5" style="max-width: 450px; width: 100%;">
+            <div class="text-center mb-4">
+                <i class="fa-solid fa-graduation-cap fs-1 text-primary mb-3" style="color: #6366f1;"></i>
+                <h3 class="fs-2 fw-bold mb-1">Smart Interview Prep</h3>
+                <p class="text-secondary text-muted">Technical & Behavior Mock Interview Coach</p>
+            </div>
+
+            <!-- Login Card -->
+            <div id="loginCard">
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Username</label>
+                        <input type="text" class="form-control bg-transparent text-primary p-3" id="loginUsername" required placeholder="admin or student1">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Password</label>
+                        <input type="password" class="form-control bg-transparent text-primary p-3" id="loginPassword" required placeholder="password123">
+                    </div>
+                    <button class="btn btn-premium w-100 py-3 mb-3" type="submit">
+                        Sign In <i class="fa-solid fa-sign-in-alt ms-2"></i>
+                    </button>
+                </form>
+                <div class="text-center">
+                    <span class="text-muted small">Don't have an account? <a class="text-indigo fw-bold cursor-pointer" id="toRegisterLink" style="text-decoration: none; cursor: pointer; color: #6366f1;">Register here</a></span>
+                </div>
+            </div>
+
+            <!-- Register Card -->
+            <div id="registerCard" class="d-none">
+                <form id="registerForm">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Username</label>
+                        <input type="text" class="form-control bg-transparent text-primary p-3" id="registerUsername" required placeholder="e.g. janesmith">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email Address</label>
+                        <input type="email" class="form-control bg-transparent text-primary p-3" id="registerEmail" required placeholder="jane.smith@example.com">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Full Name</label>
+                        <input type="text" class="form-control bg-transparent text-primary p-3" id="registerFullName" placeholder="e.g. Jane Smith">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Password</label>
+                        <input type="password" class="form-control bg-transparent text-primary p-3" id="registerPassword" required placeholder="Min 6 characters">
+                    </div>
+                    <button class="btn btn-premium w-100 py-3 mb-3" type="submit">
+                        Create Account <i class="fa-solid fa-user-plus ms-2"></i>
+                    </button>
+                </form>
+                <div class="text-center">
+                    <span class="text-muted small">Already have an account? <a class="text-indigo fw-bold" id="toLoginLink" style="text-decoration: none; cursor: pointer; color: #6366f1;">Sign In</a></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- jsPDF loaded via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

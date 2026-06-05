@@ -1,0 +1,29 @@
+# Java target folder
+target/
+*.class
+
+# Log files
+*.log
+
+# Package Files
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+
+# Maven Timing/Wrappers
+.mvn/timing.properties
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE Files
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+bin/
